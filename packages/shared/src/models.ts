@@ -3,7 +3,7 @@ export type ModelPricing = {
   outputUsdPerMillionTokens: number;
 };
 
-export type SupportedProvider = "anthropic" | "openai";
+export type SupportedProvider = "anthropic" | "openai" | "google" | "x";
 
 type SupportedChatModelDefinition = {
   id: string;
@@ -60,6 +60,38 @@ export const SUPPORTED_CHAT_MODELS = [
       outputUsdPerMillionTokens: 1.25,
     },
   },
+  {
+    id: "gemini-2.0-flash",
+    provider: "google",
+    pricing: {
+      inputUsdPerMillionTokens: 0.0,
+      outputUsdPerMillionTokens: 0.0,
+    },
+  },
+  {
+    id: "gemini-2.5-pro",
+    provider: "google",
+    pricing: {
+      inputUsdPerMillionTokens: 1.25,
+      outputUsdPerMillionTokens: 5.0,
+    },
+  },
+  {
+    id: "grok-2",
+    provider: "x",
+    pricing: {
+      inputUsdPerMillionTokens: 2.0,
+      outputUsdPerMillionTokens: 10.0,
+    },
+  },
+  {
+    id: "grok-2-mini",
+    provider: "x",
+    pricing: {
+      inputUsdPerMillionTokens: 0.4,
+      outputUsdPerMillionTokens: 2.0,
+    },
+  },
 ] as const satisfies readonly SupportedChatModelDefinition[];
 
 export type SupportedChatModel = (typeof SUPPORTED_CHAT_MODELS)[number];
@@ -69,4 +101,4 @@ export function findSupportedChatModel(modelId: string) {
   return SUPPORTED_CHAT_MODELS.find((model) => model.id === modelId);
 }
 
-export const DEFAULT_CHAT_MODEL_ID: SupportedChatModelId = "claude-opus-4-6";
+export const DEFAULT_CHAT_MODEL_ID: SupportedChatModelId = "gemini-2.0-flash";

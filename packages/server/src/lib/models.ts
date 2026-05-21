@@ -1,5 +1,6 @@
 import { anthropic } from "@ai-sdk/anthropic";
 import { openai } from "@ai-sdk/openai";
+import { google } from "@ai-sdk/google";
 import {
   findSupportedChatModel,
   type SupportedChatModel,
@@ -12,6 +13,7 @@ import type { LanguageModel } from "ai";
 type AnthropicModelId = Extract<SupportedChatModel, { provider: "anthropic" }>["id"];
 type OpenAIModelId = Extract<SupportedChatModel, { provider: "openai" }>["id"];
 type GeminiModelId = Extract<SupportedChatModel, { provider: "google" }>["id"];
+type GrokModelId = Extract<SupportedChatModel, { provider: "x" }>["id"];
 
 export type ResolvedModel = {
   model: LanguageModel;
@@ -49,6 +51,8 @@ const OPENAI_PROVIDER_OPTIONS: Partial<Record<OpenAIModelId, ProviderOptions>> =
   },
 };
 
+const GOOGLE_PROVIDER_OPTIONS: Partial<Record<GeminiModelId, ProviderOptions>> = {};
+
 function assertUnsupportedProvider(provider: never): never {
   throw new Error(`Unsupported provider: ${provider}`);
 };
@@ -71,6 +75,26 @@ function resolveOpenAIModel(modelId: OpenAIModelId): ResolvedModel {
   };
 };
 
+function resolveGoogleModel(modelId: GeminiModelId): ResolvedModel {
+  return {
+    model: google(modelId),
+    provider: "google",
+    modelId,
+    providerOptions: GOOGLE_PROVIDER_OPTIONS[modelId],
+  };
+};
+
+function resolveGrokModel(modelId: GrokModelId): ResolvedModel {
+  // Grok uses OpenAI-compatible API
+  return {
+    model: openai(modelId, {
+      baseURL: "https://api.x.ai/v1",
+    }),
+    provider: "x",
+    modelId,
+  };
+};
+
 function resolveSupportedChatModel(model: SupportedChatModel): ResolvedModel {
   const provider = model.provider;
 
@@ -79,6 +103,10 @@ function resolveSupportedChatModel(model: SupportedChatModel): ResolvedModel {
       return resolveAnthropicModel(model.id);
     case "openai":
       return resolveOpenAIModel(model.id);
+    case "google":
+      return resolveGoogleModel(model.id);
+    case "x":
+      return resolveGrokModel(model.id);
     default:
       return assertUnsupportedProvider(provider);
   }
